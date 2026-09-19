@@ -69,8 +69,35 @@ not separate cameras.)
 isn't guaranteed stable across reboots/replugging — re-run `lerobot-find-port` if commands
 suddenly can't find a device.
 
-## Next step (in progress as of this note)
+## Recording session: pick_place_cup
 
-Recording a dataset: task = "pick up the opaque cup and place it in the red area",
-50 episodes × 30s, pushing to the Hugging Face Hub (requires `hf auth login` first, done
-interactively by the user, not through the assistant).
+Dataset: `Ishaan-codes11/pick_place_cup_20260918_221239` (`hf auth login` done via browser
+device flow). Task: "Pick up the opaque cup and place it in the red area." 50/50 episodes,
+11622 frames, pushed to the Hub.
+
+Getting to 50 took 3 attempts due to intermittent camera USB dropouts (`errno=19 No such
+device`), not user error — `lerobot-record` correctly pushed whatever was recorded each
+time it died, and `--resume=true --dataset.root=<local dataset dir>` (repo_id must be the
+full stamped one, e.g. `..._20260918_221239`) picked up where it left off.
+
+**Root cause of the drops**: both cameras (`Innomaker-U20CAM-720P` front,
+`icspring camera` wrist) share one physical USB 2.0 hub (`lsusb -t` → Genesys Logic hub on
+Bus 003, 480Mbit shared). Two simultaneous UVC streams on one hub, worsened by the CPU
+spike from the SVT-AV1 encoder kicking in right as each episode ends, is enough to knock a
+camera off the bus. **Fix for next time**: move one camera to a different USB port —
+several root controllers on this machine have nothing attached (buses 5/6/7/8 in
+`lsusb -t`), likely free physical ports.
+
+**Also learned**: `/dev/videoN` numbering shifts when a camera re-enumerates after a drop
+(e.g. wrist camera went from `/dev/video2` to `/dev/video3`). Use the stable
+`/dev/v4l/by-id/usb-<vendor>_<model>_<serial>-video-index0` symlinks in
+`--robot.cameras` instead of `/dev/videoN` to avoid re-diagnosing this every time.
+
+Extra dependency needed for recording: `uv sync --locked --extra dataset` (on top of
+`feetech` + `viz` installed earlier) — `lerobot-record` imports `datasets` at module load.
+
+## Next steps
+
+Per `AGENT_GUIDE.md` §4.7–4.9: visualize the dataset before training (look for missing
+frames, camera blur, unreachable targets), sanity-check with `lerobot-replay`, then
+`lerobot-train`.
