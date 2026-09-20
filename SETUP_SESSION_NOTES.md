@@ -101,3 +101,39 @@ Extra dependency needed for recording: `uv sync --locked --extra dataset` (on to
 Per `AGENT_GUIDE.md` §4.7–4.9: visualize the dataset before training (look for missing
 frames, camera blur, unreachable targets), sanity-check with `lerobot-replay`, then
 `lerobot-train`.
+
+## Training: SmolVLA and π0.5
+
+Trained SmolVLA (30k steps, batch 8, vision encoder unfrozen per §7.6, effective batch 8)
+to completion — final loss 0.041, pushed to `Ishaan-codes11/smolvla_pick_place_cup`. Two
+mid-run kills from this machine's tight 29GB system RAM (not GPU VRAM, which stayed under
+14GB/32GB) during/after checkpoint saves — both times the run had already finished and
+saved before the kill hit, so `--resume=true --config_path=<checkpoint>/pretrained_model/train_config.json`
+picked up cleanly from the last checkpoint. Killing the leftover `rerun_cli` server process
+between attempts helped free headroom.
+
+π0.5 training is blocked: it needs `google/paligemma-3b-pt-224`, a **gated** HF model —
+requires the account to request/accept access at
+https://huggingface.co/google/paligemma-3b-pt-224 before `lerobot-train --policy.type=pi05`
+will work. Not yet unblocked as of this note.
+
+## Eval: completion-rate testing
+
+Wrote `eval_completion_rate.py` (repo root) — wraps `lerobot-rollout --strategy.type=base`
+in a loop: run one trial, ask y/n success, tally, repeat. Press ENTER mid-trial to skip
+early (sends SIGINT for a graceful robot shutdown, not a hard kill). Real-hardware rollouts
+have no built-in success signal (unlike sim `lerobot-eval`), so this manual-labeling loop is
+the practical way to get a completion rate.
+
+**First SmolVLA rollout finding — cup-position overfitting, confirmed visually**: sampled
+rollout episode frames (front camera) showed the policy driving straight to the target
+region even when the cup was placed somewhere else (never touching it) — because all 50
+training episodes had the cup in virtually the same starting spot, the model learned a
+fixed trajectory shape rather than true visual servoing to the cup. Matches
+`AGENT_GUIDE.md` §5.5's "start small, then extend" — next step is recording 10-15 more
+episodes with the cup in varied positions.
+
+**15-trial eval baseline for the as-trained SmolVLA model**: **8/11 (73%)** completion rate
+(4 trials dropped/uncounted due to camera-hub USB crashes, not failures). Recorded before
+adding the position-diversity episodes, so it's the number to compare future retraining
+against.
