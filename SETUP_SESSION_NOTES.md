@@ -117,6 +117,51 @@ requires the account to request/accept access at
 https://huggingface.co/google/paligemma-3b-pt-224 before `lerobot-train --policy.type=pi05`
 will work. Not yet unblocked as of this note.
 
+## Dataset extended with position diversity
+
+Added 18 more teleoperated episodes (50 → 68 total) to `pick_place_cup_20260918_221239` via
+`lerobot-record --resume=true --dataset.root=<local dir>`, deliberately varying the cup's
+starting position each time (the fix for the overfitting found below). ~4/7 of the first
+resume batch actually varied meaningfully; worth double-checking position variety visually
+(sample front-camera start frames) rather than assuming every recording session achieves it.
+
+## Training: π0.5 (second pass, on 68-episode dataset)
+
+Same OOM/RAM issues as SmolVLA, worse due to model size (paligemma backbone, ~4.1B total
+params). Fixes needed, in order of what actually mattered:
+
+- **Gated model access**: `google/paligemma-3b-pt-224` needs an explicit license click at
+  https://huggingface.co/google/paligemma-3b-pt-224 (checkbox + Accept) — auto-approved once
+  clicked, not a human review queue despite what the generic HF error text implies. Verify
+  with `hf_hub_download(..., 'config.json')`, not `api.model_info()` — the latter can return
+  metadata for a gated repo you don't actually have file access to yet (false positive).
+- **GPU OOM at full fp32 + AdamW**: batch size was a red herring — batch=1 hit the *same*
+  ~30.8GB ceiling as batch=4, proving it wasn't activation memory. Root cause: full fp32
+  model (~4.1B params) + AdamW optimizer state doesn't fit in 32GB regardless of batch.
+  `--policy.train_expert_only=true` (freezes the VLM backbone, trains only the action
+  expert) didn't help either — forward pass still needs the full frozen backbone resident.
+  **The actual fix**: `--policy.dtype=bfloat16` (default is `float32`) — halved memory,
+  dropped usage to ~20GB, fully stable from then on.
+- **Resume-specific RAM spike**: `--resume=true` reloads the full model twice in host RAM —
+  once for the fresh fp32-init model structure, once for the saved checkpoint's state_dict
+  via `safetensors.load_file()` — before the old copy is freed. This transient ~24-25GB
+  spike (separate from steady-state GPU/training memory) caused 3 straight kills specifically
+  on resume, none during normal training. Fix was mundane: close Chrome tabs for headroom
+  before each resume attempt, then it went through cleanly.
+- **Corrupted checkpoint from a mid-write kill**: a kill during the checkpoint-save itself
+  left a `.tmp*` file instead of `model.safetensors` (2 files instead of the expected 14).
+  Always verify file count against a known-good checkpoint before resuming from one, or the
+  resume will crash on load.
+- **Final push can die separately from training**: one run finished all 30k steps and logged
+  "End of training" but got killed before the Hub push even started. No need to retrain in
+  that case — the final checkpoint is already complete on disk; push it directly via
+  `HfApi().upload_folder(folder_path=".../pretrained_model", repo_id=...)`, which is a plain
+  file upload with no model-loading memory cost, instead of reloading through the policy
+  class's `push_to_hub()` (which would hit the same expensive load path again).
+
+Final result: 30,000/30,000 steps, loss 0.096, pushed to
+`Ishaan-codes11/pi05_pick_place_cup`.
+
 ## Eval: completion-rate testing
 
 Wrote `eval_completion_rate.py` (repo root) — wraps `lerobot-rollout --strategy.type=base`
