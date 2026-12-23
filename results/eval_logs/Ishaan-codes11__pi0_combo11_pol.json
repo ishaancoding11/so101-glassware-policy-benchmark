@@ -1,0 +1,14 @@
+{
+  "policy_path": "Ishaan-codes11/pi0_combo11_pol",
+  "use_polarization": true,
+  "num_trials_planned": 20,
+  "num_trials_run": 2,
+  "num_successes": 0,
+  "completion_rate": 0.0,
+  "trial_outcomes": [
+    false,
+    false
+  ],
+  "status": "in_progress",
+  "last_updated_unix": 1797219683.2495086
+}
