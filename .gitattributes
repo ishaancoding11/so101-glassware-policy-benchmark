@@ -19,3 +19,11 @@
 *.json !text !filter !merge !diff
 tests/artifacts/cameras/*.png filter=lfs diff=lfs merge=lfs -text
 *.bag filter=lfs diff=lfs merge=lfs -text
+
+# wet-lab-so101 project media (SO-101 pick-and-place research assets)
+media/**/*.png filter=lfs diff=lfs merge=lfs -text
+media/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+media/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+media/**/*.webp filter=lfs diff=lfs merge=lfs -text
+media/**/*.gif filter=lfs diff=lfs merge=lfs -text
+media/**/*.mp4 filter=lfs diff=lfs merge=lfs -text

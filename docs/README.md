@@ -137,3 +137,20 @@ the ones hosted on [`hf-internal-testing`](https://huggingface.co/hf-internal-te
 them by URL. We recommend putting them in the following dataset: [huggingface/documentation-images](https://huggingface.co/datasets/huggingface/documentation-images).
 If an external contribution, feel free to add the images to your PR and ask a Hugging Face member to migrate your images
 to this dataset.
+
+---
+
+## wet-lab-so101 project docs (not part of upstream)
+
+Everything above is upstream LeRobot's own doc-build instructions for
+`docs/source/`. This project's own documentation lives as plain Markdown
+directly under `docs/` (no doc-builder needed):
+
+- [`hardware.md`](hardware.md) — SO-101 arm, FLIR Blackfly S polarization camera, cabling/mount.
+- [`setup.md`](setup.md) — this project's environment/hardware setup, with quickstart commands.
+- [`experiments.md`](experiments.md) — the 4x3 policy/modality matrix: what's done, in progress, or TODO.
+- [`naming_conventions.md`](naming_conventions.md) — run/config/checkpoint naming convention.
+- [`media_manifest.md`](media_manifest.md) — old path -> new path mapping for every file moved into `media/`.
+- [`renaming_to_wet_lab_so101.md`](renaming_to_wet_lab_so101.md) — what would break and the safe steps to rename the checkout directory.
+- [`setup/`](setup/) — dated session notes from real hardware setup/debugging sessions.
+- [`debugging/`](debugging/) — investigation writeups for specific bugs (e.g. SmolVLA mode collapse).

@@ -1,0 +1,26 @@
+# Reference training config for ACT / fused polarization+RGB (combo #11, 3 cameras).
+#
+# Status: done (30000 steps)
+# Source: scripts/training/run_training_queue_combo11.sh [1/6]
+# Checkpoint HF repo: Ishaan-codes11/act_combo11_pol (public)
+#
+# This file is a structural transcription of the exact CLI flags used for this
+# run, written as a draccus config file (loadable via
+# `lerobot-train --config_path=configs/act/fused.yaml <overrides>`). It has NOT been
+# re-validated by an actual `--config_path` load in this reorg -- treat it as
+# a faithful snapshot of what was run (or, for TODO configs, what is proposed
+# to run), not as independently re-tested.
+
+dataset:
+  repo_id: Ishaan-codes11/pick_place_glass_cup_combo11_20261207_20261208_224323
+policy:
+  type: act
+  device: cuda
+  repo_id: Ishaan-codes11/act_combo11_pol
+output_dir: outputs/train/act_combo11_pol
+job_name: act_combo11_pol
+batch_size: 8
+steps: 30000
+save_freq: 10000
+wandb:
+  enable: false
