@@ -1,0 +1,26 @@
+# Reference training config for ACT / RGB-only.
+#
+# Status: done (30000 steps)
+# Source: scripts/training/run_training_queue_combo11.sh [2/6]
+# Checkpoint HF repo: Ishaan-codes11/act_combo11_rgb_only (public)
+#
+# This file is a structural transcription of the exact CLI flags used for this
+# run, written as a draccus config file (loadable via
+# `lerobot-train --config_path=configs/act/rgb.yaml <overrides>`). It has NOT been
+# re-validated by an actual `--config_path` load in this reorg -- treat it as
+# a faithful snapshot of what was run (or, for TODO configs, what is proposed
+# to run), not as independently re-tested.
+
+dataset:
+  repo_id: Ishaan-codes11/pick_place_glass_cup_combo11_no_pol_20261210
+policy:
+  type: act
+  device: cuda
+  repo_id: Ishaan-codes11/act_combo11_rgb_only
+output_dir: outputs/train/act_combo11_rgb_only
+job_name: act_combo11_rgb_only
+batch_size: 8
+steps: 30000
+save_freq: 10000
+wandb:
+  enable: false

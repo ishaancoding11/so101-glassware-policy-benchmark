@@ -1,0 +1,32 @@
+# Reference training config for Pi0.5 / polarization-only (wrist camera, front/overhead dropped).
+#
+# Status: in progress / resumable (see scripts/training/stall_watchdog.sh, running as of this reorg)
+# Source: scripts/training/run_training_pi05_and_wristpol.sh [4/5]
+# Checkpoint HF repo: Ishaan-codes11/pi05_wristpol_only (unconfirmed -- HF API returned 401 for this repo id at the time of this reorg (private or not yet pushed; could not confirm without your HF credentials))
+#
+# This file is a structural transcription of the exact CLI flags used for this
+# run, written as a draccus config file (loadable via
+# `lerobot-train --config_path=configs/pi05/polarization.yaml <overrides>`). It has NOT been
+# re-validated by an actual `--config_path` load in this reorg -- treat it as
+# a faithful snapshot of what was run (or, for TODO configs, what is proposed
+# to run), not as independently re-tested.
+
+dataset:
+  repo_id: Ishaan-codes11/pick_place_glass_cup_combo11_wristpol_only_20261213
+policy:
+  type: pi05
+  device: cuda
+  dtype: bfloat16
+  train_expert_only: true
+  repo_id: Ishaan-codes11/pi05_wristpol_only
+output_dir: outputs/train/pi05_wristpol_only
+job_name: pi05_wristpol_only
+batch_size: 1
+accelerator:
+  gradient_accumulation:
+    steps: 4
+num_workers: 0
+steps: 30000
+save_freq: 10000
+wandb:
+  enable: false

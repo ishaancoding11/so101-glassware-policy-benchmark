@@ -1,0 +1,28 @@
+# Reference training config for Diffusion Policy / polarization-only (wrist camera, front/overhead dropped).
+#
+# Status: TODO -- NEVER RUN. This is the one missing cell of the 4x3 matrix. This file is a draft, extrapolated from diffusion/fused.yaml + the wristpol_only dataset -- it has not been launched, so batch_size/steps/EMA settings are unverified guesses at what WOULD be consistent with the other diffusion runs, not a result.
+# Source: (no source script -- not part of any existing run_training_*.sh queue)
+# Checkpoint HF repo: (none) (not applicable -- never trained)
+#
+# This file is a structural transcription of the exact CLI flags used for this
+# run, written as a draccus config file (loadable via
+# `lerobot-train --config_path=configs/diffusion/polarization.yaml <overrides>`). It has NOT been
+# re-validated by an actual `--config_path` load in this reorg -- treat it as
+# a faithful snapshot of what was run (or, for TODO configs, what is proposed
+# to run), not as independently re-tested.
+
+dataset:
+  repo_id: Ishaan-codes11/pick_place_glass_cup_combo11_wristpol_only_20261213
+policy:
+  type: diffusion
+  device: cuda
+  repo_id: Ishaan-codes11/diffusion_wristpol_only  # proposed, not yet created
+ema:
+  enable: true
+output_dir: outputs/train/diffusion_wristpol_only
+job_name: diffusion_wristpol_only
+batch_size: 8
+steps: 30000
+save_freq: 10000
+wandb:
+  enable: false

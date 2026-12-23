@@ -1,0 +1,29 @@
+# Reference training config for SmolVLA / polarization-only (wrist camera, front/overhead dropped).
+#
+# Status: done (30000 steps)
+# Source: scripts/training/run_training_pi05_and_wristpol.sh [5/7]
+# Checkpoint HF repo: Ishaan-codes11/smolvla_wristpol_only (public)
+#
+# This file is a structural transcription of the exact CLI flags used for this
+# run, written as a draccus config file (loadable via
+# `lerobot-train --config_path=configs/smolvla/polarization.yaml <overrides>`). It has NOT been
+# re-validated by an actual `--config_path` load in this reorg -- treat it as
+# a faithful snapshot of what was run (or, for TODO configs, what is proposed
+# to run), not as independently re-tested.
+
+dataset:
+  repo_id: Ishaan-codes11/pick_place_glass_cup_combo11_wristpol_only_20261213
+policy:
+  type: smolvla
+  device: cuda
+  freeze_vision_encoder: false
+  train_expert_only: false
+  scheduler_decay_steps: 30000
+  repo_id: Ishaan-codes11/smolvla_wristpol_only
+output_dir: outputs/train/smolvla_wristpol_only
+job_name: smolvla_wristpol_only
+batch_size: 8
+steps: 30000
+save_freq: 10000
+wandb:
+  enable: false
