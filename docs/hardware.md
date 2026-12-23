@@ -24,19 +24,27 @@ only covers what's specific to this project's rig.
 ## Cameras
 
 <p align="center">
+  <img src="../media/demos/glass_cup_placed_on_scale_still.png" width="45%" alt="Front camera: glass cup on the scale">
+  <img src="../media/demos/glass_cup_placed_on_scale_polarization_still.png" width="45%" alt="Polarization camera: same moment">
+</p>
+<p align="center"><sub>The real comparison: front (RGB, left) vs. polarization (AoLP/DoLP overlay, right) camera, same training episode, same instant. From <code>Ishaan-codes11/pick_place_glass_cup_combo11_20261207_20261208_224323</code>, episode 0.</sub></p>
+
+Verified from the actual recorded datasets' feature names
+(`meta/info.json`), each episode has up to **three** image streams —
+not every dataset variant records all three:
+
+- **`front`** — standard RGB (OpenCV-backed) camera, fixed overhead-ish view of the whole workspace.
+- **`wrist`** — a second standard RGB camera mounted on the gripper.
+- **`polarization`** — a **FLIR Blackfly S** machine-vision camera fitted with
+  a **Sony IMX250MZR/MYR** polarization-filter-array sensor, accessed via
+  **Aravis** (GenICam/GigE Vision). This is the project's actual
+  experimental variable.
+
+<p align="center">
   <img src="../media/hardware/wrist_camera_module_closeup.png" width="45%" alt="Camera module mounted on the SO-101 gripper">
   <img src="../media/hardware/rig_overhead_view.png" width="45%" alt="Rig overhead setup view">
 </p>
-<p align="center"><sub>Left: camera module mounted on the SO-101 gripper (<code>media/hardware/wrist_camera_module_closeup.png</code>). Right: overhead rig-setup check (<code>media/hardware/rig_overhead_view.png</code>). See <a href="../media/hardware/README.md"><code>media/hardware/README.md</code></a> — the color cast is not a confirmed polarization rendering.</sub></p>
-
-Three camera streams are recorded per episode:
-
-- **Front** and **overhead** — standard RGB (OpenCV-backed) cameras, used by
-  every policy/modality combination except the polarization-only one.
-- **Wrist** — a **FLIR Blackfly S** machine-vision camera fitted with a
-  **Sony IMX250MZR/MYR** polarization-filter-array sensor, accessed via
-  **Aravis** (GenICam/GigE Vision). This is the project's actual experimental
-  variable: a conventional RGB wrist camera is not used.
+<p align="center"><sub>Left: a camera module mounted on the SO-101 gripper during rig setup (<code>media/hardware/wrist_camera_module_closeup.png</code>) — a plain OpenCV capture, not the polarization rendering shown above. Right: overhead rig-setup check (<code>media/hardware/rig_overhead_view.png</code>). See <a href="../media/hardware/README.md"><code>media/hardware/README.md</code></a>.</sub></p>
 
 ### Polarization camera driver
 
@@ -62,17 +70,22 @@ Key facts (see `configuration_aravis_polarization.py` docstring for full detail)
 
 ### "Polarization-only" vs "fused" vs "RGB-only" modalities
 
-These three modalities (see [`docs/experiments.md`](experiments.md)) are built
-from the *same* recorded episodes, not separate recordings:
+Verified directly from each dataset's `meta/info.json` feature list (not
+assumed) — these are **not** a clean 1:1 camera swap across the three
+modalities:
 
-- **RGB-only**: front + overhead + wrist, with the wrist stream recorded
-  from a plain RGB camera (separate recording, `..._combo11_no_pol_...`).
-- **Fused polarization+RGB**: front + overhead (RGB) + wrist (polarization
-  AoLP/DoLP overlay) — all 3 cameras, combo #11 recording.
-- **Polarization-only**: the combo #11 recording with the `front` (and
-  effectively overhead) camera **feature dropped**, leaving only the wrist
-  polarization stream. Built via
-  [`scripts/training/drop_polarization_feature.py`](../scripts/training/README.md).
+| Modality | Dataset | Image features present |
+|---|---|---|
+| RGB-only | `..._combo11_no_pol_20261210` | `front`, `wrist` (both plain RGB — no polarization camera at all) |
+| Fused polarization+RGB | `..._combo11_20261207_20261208_224323` | `front`, `wrist`, `polarization` (all three) |
+| Polarization-only | `..._combo11_wristpol_only_20261213` | `wrist`, `polarization` (**`front` dropped; `wrist` RGB is still present**) |
+
+So "polarization-only" is really "no `front` camera" — it still includes
+the plain RGB `wrist` stream alongside `polarization`, not a pure
+polarization-with-zero-RGB input. The polarization-only variant is built by
+dropping the `front` feature from the fused combo #11 recording via
+[`scripts/training/drop_polarization_feature.py`](../scripts/training/README.md),
+not from a separate recording session.
 
 ## Camera mount
 

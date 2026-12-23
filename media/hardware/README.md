@@ -19,5 +19,7 @@ filenames), and the project's actual polarization driver
 (`src/lerobot/cameras/aravis_polarization/`) requires GenICam/Aravis access
 to a raw polarization-mosaic pixel format that OpenCV cannot read at all.
 The color cast here is most likely just camera unit/white-balance
-variation. No verified example of the AoLP/DoLP polarization overlay exists
-as a static file in this repository — see `media/README.md`.
+variation. The real, verified AoLP/DoLP polarization overlay is in
+`media/demos/glass_cup_placed_on_scale_polarization_still.png` and
+`media/demos/glass_cup_pick_and_place_polarization.gif` — see
+`media/README.md`.

@@ -9,21 +9,31 @@
   - [Known issue: SmolVLA](#known-issue-smolvla)
 - [Open TODOs](#open-todos-dont-treat-anything-above-as-settled-until-these-are-closed)
 
-Task: pick-and-place of a glass cup with the SO-101 arm. 4 policies x 3 input
-modalities = 12 combinations, all trained on episodes from recording
-"combo #11" (plus a wrist-only re-derivation of it). See the
+Task (verbatim, from the dataset's `meta/tasks.parquet`): **"Pick up the
+glass cup and place it in the red area."** 4 policies x 3 input modalities =
+12 combinations, all trained on episodes from recording "combo #11" (plus a
+wrist-only re-derivation of it). See the
 [top-level README](../README.md#pipeline) for the data -> train -> eval
-pipeline diagram.
+pipeline diagram, and the [README gallery](../README.md#gallery) for real
+footage of this task (a successful pick-and-place, front and polarization
+camera views of the same episode side by side).
+
+<p align="center">
+  <img src="../media/demos/glass_cup_wrist_closeup.png" width="60%" alt="Wrist camera close-up: glass cup placed on the scale">
+</p>
+<p align="center"><sub>Wrist camera, glass cup placed on the electronic scale — episode 0 of the fused polarization+RGB dataset.</sub></p>
 
 ## Datasets
 
-All under the `Ishaan-codes11` HF namespace:
+All under the `Ishaan-codes11` HF namespace. Image features verified
+directly from each dataset's `meta/info.json` — **this is not a clean
+1:1 camera swap across modalities**, see `docs/hardware.md` for detail:
 
-| Modality | Dataset repo | Cameras |
+| Modality | Dataset repo | Image features present |
 |---|---|---|
-| RGB-only | `pick_place_glass_cup_combo11_no_pol_20261210` | front, overhead, wrist (plain RGB) |
-| Fused polarization+RGB | `pick_place_glass_cup_combo11_20261207_20261208_224323` | front, overhead, wrist (polarization AoLP/DoLP) |
-| Polarization-only | `pick_place_glass_cup_combo11_wristpol_only_20261213` | wrist (polarization) only — front/overhead dropped from the fused recording |
+| RGB-only | `pick_place_glass_cup_combo11_no_pol_20261210` | `front`, `wrist` (both plain RGB — no polarization camera) |
+| Fused polarization+RGB | `pick_place_glass_cup_combo11_20261207_20261208_224323` | `front`, `wrist`, `polarization` (all three) |
+| Polarization-only | `pick_place_glass_cup_combo11_wristpol_only_20261213` | `wrist`, `polarization` (`front` dropped; plain-RGB `wrist` is still present) |
 
 Config files: [`configs/{policy}/{rgb,fused,polarization}.yaml`](../configs/README.md).
 Every config's header states its exact source script line, status, and HF

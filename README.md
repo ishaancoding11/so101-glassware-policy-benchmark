@@ -10,9 +10,9 @@ polarization camera improve glass-cup grasp success over plain RGB?**
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Built on LeRobot](https://img.shields.io/badge/built%20on-LeRobot-9146FF)](https://github.com/huggingface/lerobot)
 
-![SO-101 performing a pick-and-place motion (pipeline verification clip)](media/demos/so101_pick_place_pipeline_check.gif)
+![SO-101 picking up a glass beaker and placing it on a lab scale](media/demos/glass_cup_pick_and_place_front.gif)
 
-<sub>SO-101 arm executing a pick-and-place motion. **This is a dataset-pipeline verification recording, not the glass-cup task** — see the caption note in [Gallery](#gallery) below.</sub>
+<sub>Real episode from the training data: SO-101 picks up the glass cup (beaker) and places it on the electronic scale. Front camera, `Ishaan-codes11/pick_place_glass_cup_combo11_...`, episode 0 — see [Gallery](#gallery) for the matching polarization-camera view of the same episode.</sub>
 
 </div>
 
@@ -63,10 +63,11 @@ answered question, as of this writing.
 ## Hardware
 
 - **SO-101**: low-cost 6-DOF arm (Feetech STS3215 servos), leader/follower pair.
-- **FLIR Blackfly S** with a Sony IMX250MZR/MYR polarization sensor, mounted
-  at the wrist, driven via a from-scratch Aravis/GenICam camera backend
-  (`src/lerobot/cameras/aravis_polarization/`) not present in upstream LeRobot.
-- Front + overhead RGB cameras (standard).
+- **FLIR Blackfly S** with a Sony IMX250MZR/MYR polarization sensor, driven
+  via a from-scratch Aravis/GenICam camera backend
+  (`src/lerobot/cameras/aravis_polarization/`) not present in upstream
+  LeRobot — this is the project's actual experimental variable.
+- Two standard RGB cameras (`front`, `wrist`, both OpenCV-backed).
 
 Full details, including the exact AoLP/DoLP rendering math and install
 notes: [`docs/hardware.md`](docs/hardware.md).
@@ -135,31 +136,63 @@ uv run python scripts/eval/eval_completion_rate.py --policy-path Ishaan-codes11/
 
 ## Gallery
 
-All images below are real captures from this project (see each caption's
-source path) — **none are staged "demo" shots of a successful glass-cup
-grasp**, because no such footage exists in this repo yet (see the TODO at
-the end of this section).
+All images/clips below are real captures from this project (source path in
+each caption). The glass-cup footage is from one real training episode of
+the fused polarization+RGB dataset
+(`Ishaan-codes11/pick_place_glass_cup_combo11_20261207_20261208_224323`,
+episode 0, task label: *"Pick up the glass cup and place it in the red
+area."*) — a successful pick-and-place, not a staged shot.
+
+**RGB vs. polarization, same episode, same instant** — the actual
+experimental comparison this project is about:
 
 <table>
 <tr>
 <td width="50%">
 
-![Overhead view mid-grasp](media/demos/overhead_grasp_still.png)
-<sub>Overhead camera, mid pick-and-place motion. `media/demos/overhead_grasp_still.png`, from the dataset-pipeline verification clip (toy object, not the glass cup).</sub>
+![Front camera: glass cup placed on the scale](media/demos/glass_cup_placed_on_scale_still.png)
+<sub>Front (RGB) camera, glass cup placed on the electronic scale. `media/demos/glass_cup_placed_on_scale_still.png`.</sub>
 
 </td>
 <td width="50%">
 
-![Overhead view in transit](media/demos/overhead_place_still.png)
-<sub>Same clip, object lifted in transit. `media/demos/overhead_place_still.png`.</sub>
+![Polarization camera: same moment](media/demos/glass_cup_placed_on_scale_polarization_still.png)
+<sub>Polarization camera (AoLP/DoLP overlay), same episode/instant — note the glass cup's rim stands out against the uniform background in a way plain RGB doesn't capture. `media/demos/glass_cup_placed_on_scale_polarization_still.png`.</sub>
 
 </td>
 </tr>
+</table>
+
+**Full episode, both camera streams:**
+
+<table>
 <tr>
 <td width="50%">
 
-![Camera PCB mounted on the SO-101 gripper](media/hardware/wrist_camera_module_closeup.png)
-<sub>Camera module mounted on the SO-101 gripper. `media/hardware/wrist_camera_module_closeup.png` — color cast is **not** a confirmed polarization rendering, see `media/hardware/README.md`.</sub>
+![Front camera: full pick-and-place episode](media/demos/glass_cup_pick_and_place_front.gif)
+<sub>Front (RGB) camera, full ~12s episode. `media/demos/glass_cup_pick_and_place_front.gif`.</sub>
+
+</td>
+<td width="50%">
+
+![Polarization camera: full pick-and-place episode](media/demos/glass_cup_pick_and_place_polarization.gif)
+<sub>Polarization camera, same episode. `media/demos/glass_cup_pick_and_place_polarization.gif`.</sub>
+
+</td>
+</tr>
+</table>
+
+![Wrist camera close-up of the glass cup on the scale](media/demos/glass_cup_wrist_closeup.png)
+<sub>Wrist camera close-up, glass cup on the scale, gripper in frame. `media/demos/glass_cup_wrist_closeup.png`.</sub>
+
+**Hardware:**
+
+<table>
+<tr>
+<td width="50%">
+
+![Camera module mounted on the SO-101 gripper](media/hardware/wrist_camera_module_closeup.png)
+<sub>Camera module mounted on the SO-101 gripper. `media/hardware/wrist_camera_module_closeup.png`.</sub>
 
 </td>
 <td width="50%">
@@ -171,10 +204,15 @@ the end of this section).
 </tr>
 </table>
 
-**TODO**: no footage of the actual glass-cup task, a real grasp
-success/failure, or the polarization camera's AoLP/DoLP rendering exists
-anywhere in this repository yet. Add real examples here once available —
-see `media/README.md` for exactly what's missing and why.
+See [`media/README.md`](media/README.md) for the full media index, including
+an earlier pipeline-verification clip (a toy object, not the glass cup) kept
+for documentation purposes but no longer the showcased demo.
+
+**TODO**: no eval rollout footage (a policy's own attempt, success or
+failure, as opposed to this human-teleoperated training episode) exists in
+this repo yet — add some once `scripts/eval/eval_completion_rate.py` runs
+with video capture, or once you want to hand-pick examples from the HF Hub
+dataset for a specific trained checkpoint.
 
 ## Results
 

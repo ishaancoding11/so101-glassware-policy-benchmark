@@ -13,24 +13,31 @@
   top-level `dataset_check/`: sample frames plus a full mini sample
   (`meta/`, `videos/`) used to sanity-check a recorded dataset's structure.
 - `hardware/` — rig/setup photos for the project README gallery (see
-  `media/hardware/README.md` for an important caveat on color casts —
-  **none of these are confirmed polarization-camera output**).
-- `demos/` — derived from `dataset_checks/videos/observation.images.overhead/`:
-  - `so101_pick_place_pipeline_check.gif` — 8s loop of the SO-101 arm
-    performing a pick-and-place motion, used in the top-level README.
-  - `overhead_grasp_still.png`, `overhead_place_still.png` — static stills
-    from the same clip.
-
-  **Important**: this clip is from a **dataset-format verification
-  recording, not the glass-cup task** — the object being moved is a toy
-  (used to sanity-check the recording pipeline before a real data-collection
-  session), and the corresponding wrist-camera video for this same clip is
-  entirely black (camera was dark/disconnected during this particular
-  recording — see `docs/media_manifest.md`). No footage of the actual
-  glass-cup task or of the polarization camera's rendered output exists
-  anywhere in this repository yet (polarization frames are computed at
-  runtime and only ever saved inside the HF Hub-hosted datasets, not as
-  loose files here) — **TODO: add real task/eval footage once available.**
+  `media/hardware/README.md` — these specific photos are plain OpenCV
+  captures, **not** polarization-camera output; the real polarization
+  example is in `demos/`, below).
+- `demos/` — the top-level README's showcased footage:
+  - `glass_cup_pick_and_place_front.gif`, `glass_cup_pick_and_place_polarization.gif`
+    — the **real glass-cup task**, front (RGB) and polarization camera views
+    of the same ~12s episode, side by side. Source: episode 0 of
+    `Ishaan-codes11/pick_place_glass_cup_combo11_20261207_20261208_224323`
+    (the "fused polarization+RGB" training dataset, see
+    [`docs/experiments.md`](../docs/experiments.md)), read from the local HF
+    dataset cache (`~/.cache/huggingface/lerobot/...`) on the machine this
+    was recorded on — **not duplicated into this repo as a full dataset**,
+    only these derived GIF/still files are.
+  - `glass_cup_placed_on_scale_still.png` / `..._polarization_still.png` —
+    matched RGB/polarization stills at the same instant (end of the episode:
+    cup placed on the electronic scale).
+  - `glass_cup_before_still.png`, `glass_cup_wrist_closeup.png` — supporting
+    stills (cup on the table before pickup; wrist-camera close-up after
+    placement).
+  - `so101_pick_place_pipeline_check.gif`, `overhead_grasp_still.png`,
+    `overhead_place_still.png` — **older** material, derived from
+    `dataset_checks/videos/observation.images.overhead/` (a toy object, used
+    only to sanity-check the recording pipeline before real data collection
+    — not the glass-cup task). Kept for documentation history; no longer
+    the README's showcased demo.
 
 See [`docs/media_manifest.md`](../docs/media_manifest.md) for the exact
 original-path -> new-path mapping (nothing was renamed beyond directory
