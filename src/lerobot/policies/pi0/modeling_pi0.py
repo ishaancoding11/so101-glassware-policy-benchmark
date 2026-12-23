@@ -213,6 +213,15 @@ class PaliGemmaWithExpertModel(
         vlm_config_hf.text_config.num_hidden_layers = vlm_config.depth
         vlm_config_hf.text_config.num_key_value_heads = vlm_config.num_kv_heads
         vlm_config_hf.text_config.hidden_activation = "gelu_pytorch_tanh"
+        # NOTE: tried constructing directly in `precision` here instead of always
+        # float32 (to cut peak host RAM during construction, see git history for the
+        # attempt) -- verified empirically it does NOT work: this HF config's `dtype`
+        # field is not actually read by the model constructor when randomly
+        # initializing weights (confirmed via a parameter-dtype audit: most params
+        # stayed float32 regardless of this value). Reverted to the original,
+        # verified-correct behavior: always float32 here, real bf16 conversion happens
+        # in the explicit `self.to(dtype=torch.bfloat16)` call inside
+        # to_bfloat16_for_selected_params() below.
         vlm_config_hf.text_config.dtype = "float32"
         vlm_config_hf.text_config.vocab_size = 257152
         vlm_config_hf.text_config.use_adarms = use_adarms[0]
@@ -232,7 +241,7 @@ class PaliGemmaWithExpertModel(
             num_key_value_heads=action_expert_config.num_kv_heads,
             vocab_size=257152,
             hidden_activation="gelu_pytorch_tanh",
-            dtype="float32",
+            dtype="float32",  # see comment above on vlm_config_hf.text_config.dtype -- reverted, didn't work
             use_adarms=use_adarms[1],
             adarms_cond_dim=action_expert_config.width if use_adarms[1] else None,
         )

@@ -19,6 +19,8 @@ from __future__ import annotations
 import abc
 import contextlib
 import logging
+import os
+import time
 from typing import TYPE_CHECKING
 
 from lerobot.datasets.utils import DEFAULT_VIDEO_FILE_SIZE_IN_MB
@@ -372,7 +374,33 @@ def send_next_action(
     if len(interp) != len(ordered_keys):
         raise ValueError(f"Interpolated tensor length ({len(interp)}) != action keys ({len(ordered_keys)})")
     action_dict = {k: interp[i].item() for i, k in enumerate(ordered_keys)}
+    _debug_log_action(obs_raw, action_dict)
     with section("send"):
         processed = ctx.processors.robot_action_processor((action_dict, obs_raw))
         ctx.hardware.robot_wrapper.send_action(processed)
     return action_dict
+
+
+# ---------------------------------------------------------------------------
+# Debug-only action/observation tap, gated by an env var so it costs nothing
+# unless explicitly enabled -- for directly comparing a real "zero movement"
+# rollout against a real successful one tick-by-tick, instead of reasoning
+# about it from an offline reconstruction. Set LEROBOT_ACTION_LOG=<path> to a
+# writable file to turn it on; every call to this logger is otherwise a single
+# cheap os.environ.get, no-op by default.
+# ---------------------------------------------------------------------------
+_debug_log_path = None
+_debug_log_checked = False
+
+
+def _debug_log_action(obs_raw: dict, action_dict: dict) -> None:
+    global _debug_log_path, _debug_log_checked
+    if not _debug_log_checked:
+        _debug_log_path = os.environ.get("LEROBOT_ACTION_LOG")
+        _debug_log_checked = True
+    if not _debug_log_path:
+        return
+    current = {k: v for k, v in obs_raw.items() if k.endswith(".pos") and k in {f"{j}.pos" for j in ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper")}}
+    deltas = {k: round(action_dict.get(k, float("nan")) - current.get(k, float("nan")), 3) for k in current}
+    with open(_debug_log_path, "a") as f:
+        f.write(f"{time.time():.3f} current={current} action={action_dict} delta={deltas}\n")

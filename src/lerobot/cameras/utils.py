@@ -47,6 +47,11 @@ def make_cameras_from_configs(camera_configs: dict[str, CameraConfig]) -> dict[s
 
             cameras[key] = ZMQCamera(cfg)
 
+        elif cfg.type == "aravis_polarization":
+            from .aravis_polarization import AravisPolarizationCamera
+
+            cameras[key] = AravisPolarizationCamera(cfg)
+
         else:
             try:
                 cameras[key] = cast(Camera, make_device_from_device_class(cfg))

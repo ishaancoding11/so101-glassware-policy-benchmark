@@ -16,6 +16,8 @@
 import importlib
 import importlib.metadata
 import logging
+import os
+import sys
 from typing import Any
 
 from draccus.choice_types import ChoiceRegistry
@@ -137,6 +139,25 @@ _hebi_available = is_package_available("hebi-py", import_name="hebi")
 _teleop_available = is_package_available("teleop")
 _placo_available = is_package_available("placo")
 _hidapi_available = is_package_available("hidapi", import_name="hid")
+
+# PyGObject (gi) for the Aravis/GenICam polarization camera backend. Not a declared
+# pip extra on this machine -- the project's uv venv instead borrows the `gi` build
+# from the `lerobot` conda env (same CPython 3.12 ABI), so `find_spec` is given a
+# chance to see it by extending sys.path.
+#
+# Appended, NOT inserted at the front: this conda env also has its own torch/
+# torchvision/numpy/cv2 etc. installed. Prepending it once broke `torchvision::nms`
+# (a C-extension ABI mismatch) by making Python resolve `import torchvision` to the
+# conda copy instead of this venv's own -- confirmed by reproducing the exact
+# "RuntimeError: operator torchvision::nms does not exist" during this integration.
+# Appending means it's only ever consulted as a last resort, for names (like `gi`)
+# this venv genuinely doesn't have, never shadowing a package the venv already has.
+_GI_CONDA_SITE_PACKAGES = os.path.expanduser(
+    "~/miniconda3/envs/lerobot/lib/python3.12/site-packages"
+)
+if os.path.isdir(_GI_CONDA_SITE_PACKAGES) and _GI_CONDA_SITE_PACKAGES not in sys.path:
+    sys.path.append(_GI_CONDA_SITE_PACKAGES)
+_pygobject_available = is_package_available("PyGObject", import_name="gi")
 
 # Data / serialization
 _datasets_available = is_package_available("datasets")
