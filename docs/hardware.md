@@ -2,11 +2,20 @@
 
 ## Table of contents
 
+- [Equipment list](#equipment-list)
 - [SO-101 arm](#so-101-arm)
 - [Cameras](#cameras)
   - [Polarization camera driver](#polarization-camera-driver)
   - [Modalities](#polarization-only-vs-fused-vs-rgb-only-modalities)
 - [Camera mount](#camera-mount)
+
+## Equipment list
+
+- **2x SO-101 arms** (Feetech STS3215 servos) — one **leader**, one
+  **follower**, teleoperated 1-to-1.
+- **2x RGB cameras** — `front` and `wrist`.
+- **1x electronic scale** — the lab balance the glass cup is placed on.
+- **1x FLIR Blackfly S polarization camera** (Sony IMX250MZR/MYR sensor).
 
 ## SO-101 arm
 
@@ -38,12 +47,6 @@ not every dataset variant records all three:
   a **Sony IMX250MZR/MYR** polarization-filter-array sensor, accessed via
   **Aravis** (GenICam/GigE Vision). This is the project's actual
   experimental variable.
-
-<p align="center">
-  <img src="../media/hardware/wrist_camera_module_closeup.png" width="45%" alt="Camera module mounted on the SO-101 gripper">
-  <img src="../media/hardware/rig_overhead_view.png" width="45%" alt="Rig overhead setup view">
-</p>
-<p align="center"><sub>Left: a camera module mounted on the SO-101 gripper during rig setup (<code>media/hardware/wrist_camera_module_closeup.png</code>) — a plain OpenCV capture, not the polarization rendering shown above. Right: overhead rig-setup check (<code>media/hardware/rig_overhead_view.png</code>). See <a href="../media/hardware/README.md"><code>media/hardware/README.md</code></a>.</sub></p>
 
 ### Polarization camera driver
 

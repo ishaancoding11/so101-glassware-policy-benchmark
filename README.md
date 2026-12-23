@@ -62,12 +62,14 @@ answered question, as of this writing.
 
 ## Hardware
 
-- **SO-101**: low-cost 6-DOF arm (Feetech STS3215 servos), leader/follower pair.
-- **FLIR Blackfly S** with a Sony IMX250MZR/MYR polarization sensor, driven
-  via a from-scratch Aravis/GenICam camera backend
+- **2x SO-101 arms** (Feetech STS3215 servos) — one **leader**, one
+  **follower**, teleoperated 1-to-1.
+- **2x RGB cameras** — `front` and `wrist` (OpenCV-backed).
+- **1x electronic scale** — the lab balance the glass cup is placed on.
+- **1x FLIR Blackfly S polarization camera** (Sony IMX250MZR/MYR sensor),
+  driven via a from-scratch Aravis/GenICam camera backend
   (`src/lerobot/cameras/aravis_polarization/`) not present in upstream
   LeRobot — this is the project's actual experimental variable.
-- Two standard RGB cameras (`front`, `wrist`, both OpenCV-backed).
 
 Full details, including the exact AoLP/DoLP rendering math and install
 notes: [`docs/hardware.md`](docs/hardware.md).
@@ -166,25 +168,6 @@ at [`media/demos/glass_cup_pick_and_place_front.gif`](media/demos/glass_cup_pick
 
 ![Wrist camera close-up of the glass cup on the scale](media/demos/glass_cup_wrist_closeup.png)
 <sub>Wrist camera close-up, glass cup on the scale, gripper in frame. `media/demos/glass_cup_wrist_closeup.png`.</sub>
-
-**Hardware:**
-
-<table>
-<tr>
-<td width="50%">
-
-![Camera module mounted on the SO-101 gripper](media/hardware/wrist_camera_module_closeup.png)
-<sub>Camera module mounted on the SO-101 gripper. `media/hardware/wrist_camera_module_closeup.png`.</sub>
-
-</td>
-<td width="50%">
-
-![Rig overhead setup view](media/hardware/rig_overhead_view.png)
-<sub>Rig setup check: gripper, camera PCB, and a translucent test container on the workspace. `media/hardware/rig_overhead_view.png`.</sub>
-
-</td>
-</tr>
-</table>
 
 See [`media/README.md`](media/README.md) for the full media index, including
 an earlier pipeline-verification clip (a toy object, not the glass cup) kept

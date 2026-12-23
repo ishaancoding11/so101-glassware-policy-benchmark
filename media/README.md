@@ -12,10 +12,13 @@
 - `dataset_checks/` — dataset-format verification dumps, moved from the old
   top-level `dataset_check/`: sample frames plus a full mini sample
   (`meta/`, `videos/`) used to sanity-check a recorded dataset's structure.
-- `hardware/` — rig/setup photos for the project README gallery (see
-  `media/hardware/README.md` — these specific photos are plain OpenCV
-  captures, **not** polarization-camera output; the real polarization
-  example is in `demos/`, below).
+- `hardware/` — early rig/setup photos (see `media/hardware/README.md` —
+  these are plain OpenCV captures, **not** polarization-camera output).
+  **No longer shown in the top-level README or `docs/hardware.md`**, which
+  now just list the equipment plainly (2 SO-101 arms, 2 RGB cameras, 1
+  electronic scale, 1 FLIR polarization camera) instead of showing old setup
+  photos; kept here for documentation history. The real polarization example
+  is in `demos/`, below.
 - `demos/` — the top-level README's showcased footage, all from episode 0 of
   `Ishaan-codes11/pick_place_glass_cup_combo11_20261207_20261208_224323`
   (the "fused polarization+RGB" training dataset, see
@@ -38,8 +41,8 @@
     polarization-only).
   - `glass_cup_placed_on_scale_still.png` / `..._polarization_still.png` —
     the original matched front/polarization stills this comparison grew out
-    of (superseded in the README by the farview/three-views images above,
-    kept since they're referenced from `docs/hardware.md`'s history).
+    of, superseded by the farview/three-views images above; kept for
+    documentation history.
   - `glass_cup_before_still.png`, `glass_cup_wrist_closeup.png` — supporting
     stills (cup on the table before pickup; wrist-camera close-up after
     placement).

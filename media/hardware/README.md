@@ -1,8 +1,9 @@
 # Hardware gallery
 
 Real captures from rig setup, copied here (originals also remain in the
-gitignored `outputs/captured_images/` and `media/camera_tests/final_verification/`)
-so they're available for the project README/docs.
+gitignored `outputs/captured_images/` and `media/camera_tests/final_verification/`).
+**No longer shown in the top-level README or `docs/hardware.md`** (which now
+just list the equipment plainly) — kept for documentation history.
 
 - `rig_overhead_view.png`, `rig_closeup_view.png`, `rig_third_camera_view.png`
   — three simultaneous captures (`opencv__dev_video0/2/3`) from a camera
