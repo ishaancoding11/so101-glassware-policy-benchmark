@@ -10,9 +10,9 @@ polarization camera improve glass-cup grasp success over plain RGB?**
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Built on LeRobot](https://img.shields.io/badge/built%20on-LeRobot-9146FF)](https://github.com/huggingface/lerobot)
 
-![SO-101 picking up a glass beaker and placing it on a lab scale](media/demos/glass_cup_pick_and_place_front.gif)
+![Front, wrist, and polarization camera views, synchronized, of the SO-101 picking up a glass beaker and placing it on a lab scale](media/demos/glass_cup_three_views_sync.gif)
 
-<sub>Real episode from the training data: SO-101 picks up the glass cup (beaker) and places it on the electronic scale. Front camera, `Ishaan-codes11/pick_place_glass_cup_combo11_...`, episode 0 — see [Gallery](#gallery) for the matching polarization-camera view of the same episode.</sub>
+<sub>All three camera streams, synchronized, from one real training episode: SO-101 picks up the glass cup (beaker) and places it on the electronic scale. Left to right: front (RGB), wrist (RGB), polarization (AoLP/DoLP overlay). `Ishaan-codes11/pick_place_glass_cup_combo11_...`, episode 0 — see [Gallery](#gallery) for why the polarization view makes the glass stand out more clearly.</sub>
 
 </div>
 
@@ -143,44 +143,26 @@ the fused polarization+RGB dataset
 episode 0, task label: *"Pick up the glass cup and place it in the red
 area."*) — a successful pick-and-place, not a staged shot.
 
-**RGB vs. polarization, same episode, same instant** — the actual
-experimental comparison this project is about:
+### Three viewers, one glass cup
 
-<table>
-<tr>
-<td width="50%">
+This project records **three** camera streams per episode — `front` (RGB),
+`wrist` (RGB), and `polarization` (AoLP/DoLP overlay) — and they see the
+glass cup very differently:
 
-![Front camera: glass cup placed on the scale](media/demos/glass_cup_placed_on_scale_still.png)
-<sub>Front (RGB) camera, glass cup placed on the electronic scale. `media/demos/glass_cup_placed_on_scale_still.png`.</sub>
+![Front, wrist, and polarization views of the glass cup placed on the scale, side by side](media/demos/glass_cup_three_views_on_scale.png)
+<sub>Same instant, all three cameras. `media/demos/glass_cup_three_views_on_scale.png`. The wrist camera's clarity comes from physical proximity (it's a close-up); the polarization camera's clarity comes from the signal itself.</sub>
 
-</td>
-<td width="50%">
+**The actual experimental comparison this project is about** — `front`
+(RGB) vs. `polarization`, same vantage point, same instant, the cup sitting
+alone on the table (no proximity advantage for either camera):
 
-![Polarization camera: same moment](media/demos/glass_cup_placed_on_scale_polarization_still.png)
-<sub>Polarization camera (AoLP/DoLP overlay), same episode/instant — note the glass cup's rim stands out against the uniform background in a way plain RGB doesn't capture. `media/demos/glass_cup_placed_on_scale_polarization_still.png`.</sub>
+![RGB vs. polarization camera, far view, same instant: the glass cup on the table](media/demos/glass_cup_rgb_vs_polarization_farview.png)
+<sub>`media/demos/glass_cup_rgb_vs_polarization_farview.png`. In the RGB panel the transparent cup is a faint, low-contrast outline against the gray table. In the polarization panel its rim and body are picked out with a bright, distinct edge the background doesn't share — this is the actual hypothesis the project tests: that this edge signal helps a policy localize the glass better than RGB alone.</sub>
 
-</td>
-</tr>
-</table>
-
-**Full episode, both camera streams:**
-
-<table>
-<tr>
-<td width="50%">
-
-![Front camera: full pick-and-place episode](media/demos/glass_cup_pick_and_place_front.gif)
-<sub>Front (RGB) camera, full ~12s episode. `media/demos/glass_cup_pick_and_place_front.gif`.</sub>
-
-</td>
-<td width="50%">
-
-![Polarization camera: full pick-and-place episode](media/demos/glass_cup_pick_and_place_polarization.gif)
-<sub>Polarization camera, same episode. `media/demos/glass_cup_pick_and_place_polarization.gif`.</sub>
-
-</td>
-</tr>
-</table>
+The full synchronized 3-camera GIF of this episode is at the top of this
+README. A single, full-resolution front-camera GIF of the same episode is
+at [`media/demos/glass_cup_pick_and_place_front.gif`](media/demos/glass_cup_pick_and_place_front.gif)
+(polarization-only version: [`glass_cup_pick_and_place_polarization.gif`](media/demos/glass_cup_pick_and_place_polarization.gif)).
 
 ![Wrist camera close-up of the glass cup on the scale](media/demos/glass_cup_wrist_closeup.png)
 <sub>Wrist camera close-up, glass cup on the scale, gripper in frame. `media/demos/glass_cup_wrist_closeup.png`.</sub>

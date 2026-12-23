@@ -24,10 +24,9 @@ only covers what's specific to this project's rig.
 ## Cameras
 
 <p align="center">
-  <img src="../media/demos/glass_cup_placed_on_scale_still.png" width="45%" alt="Front camera: glass cup on the scale">
-  <img src="../media/demos/glass_cup_placed_on_scale_polarization_still.png" width="45%" alt="Polarization camera: same moment">
+  <img src="../media/demos/glass_cup_three_views_on_scale.png" width="90%" alt="Front, wrist, and polarization views of the glass cup on the scale">
 </p>
-<p align="center"><sub>The real comparison: front (RGB, left) vs. polarization (AoLP/DoLP overlay, right) camera, same training episode, same instant. From <code>Ishaan-codes11/pick_place_glass_cup_combo11_20261207_20261208_224323</code>, episode 0.</sub></p>
+<p align="center"><sub>All three camera streams, same training episode, same instant. From <code>Ishaan-codes11/pick_place_glass_cup_combo11_20261207_20261208_224323</code>, episode 0. See the <a href="../README.md#gallery">README gallery</a> for the far-view RGB-vs-polarization comparison that isolates the polarization signal itself (not just proximity) as the source of the glass cup's visibility.</sub></p>
 
 Verified from the actual recorded datasets' feature names
 (`meta/info.json`), each episode has up to **three** image streams —
