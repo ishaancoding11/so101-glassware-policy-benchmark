@@ -1,0 +1,32 @@
+{
+  "policy_path": "Ishaan-codes11/diffusion_combo11_pol",
+  "use_polarization": true,
+  "num_trials_planned": 20,
+  "num_trials_run": 20,
+  "num_successes": 10,
+  "completion_rate": 0.5,
+  "trial_outcomes": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+  ],
+  "status": "done",
+  "last_updated_unix": 1798169886.9533148
+}

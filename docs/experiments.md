@@ -45,18 +45,26 @@ checkpoint repo.
 |---|---|---|---|
 | **ACT** | ✅ done, 30k steps — [`act_combo11_rgb_only`](https://huggingface.co/Ishaan-codes11/act_combo11_rgb_only) | ✅ done, 30k steps — [`act_combo11_pol`](https://huggingface.co/Ishaan-codes11/act_combo11_pol) | ✅ done, 30k steps — [`act_wristpol_only`](https://huggingface.co/Ishaan-codes11/act_wristpol_only) |
 | **SmolVLA** | ✅ done, 30k steps — [`smolvla_combo11_rgb_only`](https://huggingface.co/Ishaan-codes11/smolvla_combo11_rgb_only) ⚠️ see note | ✅ done, 30k steps — [`smolvla_combo11_pol`](https://huggingface.co/Ishaan-codes11/smolvla_combo11_pol) ⚠️ see note | ✅ done, 30k steps — [`smolvla_wristpol_only`](https://huggingface.co/Ishaan-codes11/smolvla_wristpol_only) |
-| **pi0.5** | 🟡 training (resumable, watchdog active) — `pi05_combo11_rgb_only` | 🟡 training (resumable, watchdog active) — `pi05_combo11_pol` | 🟡 training (resumable, watchdog active) — `pi05_wristpol_only` |
-| **Diffusion Policy** | ✅ done, 30k steps — [`diffusion_combo11_rgb_only`](https://huggingface.co/Ishaan-codes11/diffusion_combo11_rgb_only) | ✅ done, 30k steps — [`diffusion_combo11_pol`](https://huggingface.co/Ishaan-codes11/diffusion_combo11_pol) | ❌ **TODO — never queued.** Draft config at `configs/diffusion/polarization.yaml`, extrapolated from `configs/diffusion/fused.yaml`; unverified. |
+| **pi0.5** | ✅ done, 30k steps (finished 2026-12-20 22:27) — `pi05_combo11_rgb_only` | ✅ done, 30k steps (finished 2026-12-18 19:07) — `pi05_combo11_pol` | ✅ done, 30k steps (finished 2026-12-20 23:33) — `pi05_wristpol_only` |
+| **Diffusion Policy** | ✅ done, 30k steps (finished 2026-12-21 17:52) — [`diffusion_combo11_rgb_only`](https://huggingface.co/Ishaan-codes11/diffusion_combo11_rgb_only) | ✅ done, 30k steps (finished 2026-12-21) — [`diffusion_combo11_pol`](https://huggingface.co/Ishaan-codes11/diffusion_combo11_pol) | ❌ **TODO — never queued.** Draft config at `configs/diffusion/polarization.yaml`, extrapolated from `configs/diffusion/fused.yaml`; unverified. |
 
 Legend: ✅ trained to target step count · 🟡 in progress / resumable · ❌ not started.
 
-**pi0.5 checkpoint push status is unconfirmed.** At the time of this
-reorganization, `huggingface.co/api/models/Ishaan-codes11/pi05_*` returned
-HTTP 401 for all three pi0.5 repos (private, or simply not pushed yet — can't
-tell without your HF credentials). `scripts/monitoring/stall_watchdog.sh` is
-running right now watching `pi05_and_wristpol_training.log`, so these three
-runs are live/resumable, not abandoned. **TODO: confirm once that run
-finishes and/or you've checked the HF repos yourself.**
+**All 11 matrix checkpoints finished training as of 2026-12-21 17:52** — the
+full `scripts/training/run_training_pi05_and_wristpol.sh` queue completed
+clean, no crashes on its final pass. Final training losses are tracked on
+the Training Monitor dashboard, not duplicated here (see
+`docs/dashboards.md` or ask the agent for the artifact URL) — note Diffusion's
+loss (~0.006) is DDPM noise-prediction MSE, not comparable to the other
+three policies' loss scales.
+
+**pi0.5 checkpoint push status to HF is still unconfirmed** —
+`huggingface.co/api/models/Ishaan-codes11/pi05_*` returns HTTP 401 for all
+three pi0.5 repos as of 2026-12-24 (private, or not pushed — can't tell
+without your HF credentials). This does not block eval: all checkpoints
+exist locally under `outputs/train/<run_name>/checkpoints/last/pretrained_model`
+and `eval_completion_rate.py` accepts a local path via `--policy-path`.
+**TODO: confirm/push once convenient.**
 
 ### Deprecated: plain Pi0 (not Pi0.5)
 
@@ -72,21 +80,46 @@ reflected in `configs/`.
 
 ## Evaluation
 
-`results/eval_logs/` has partial real-robot eval data for 3 runs, all
-**in-progress and showing 0% completion** as of the last log update:
+Completion rate = successful trials / trials run, real-robot, single-attempt
+per trial, judged by a human operator (`scripts/eval/eval_completion_rate.py`).
+This table is also mirrored on the Hugging Face Hub — see
+[`Ishaan-codes11/so101_glass_cup_eval_results`](https://huggingface.co/datasets/Ishaan-codes11/so101_glass_cup_eval_results).
 
-| Run | Trials run / planned | Completion rate | Status |
+| Model | RGB-only (front+wrist) | Fused pol+RGB (front+wrist+pol) | Polarization-only (wrist+pol) |
 |---|---|---|---|
-| `act_combo11_pol` | 3 / 20 | 0.0 | in_progress |
-| `pi0_combo11_pol` (deprecated Pi0, not Pi0.5) | 2 / 20 | 0.0 | in_progress |
-| `smolvla_combo11_pol` | 6 / 20 | 0.0 | in_progress |
+| **ACT** | 0.20 (4/20) — done, 2026-12-14 | 0.60 (12/20) — done, 2026-12-14 | not evaluated |
+| **SmolVLA** | not evaluated — see collapse note below | **confirmed zero-movement bug**, 0.00 (0/6, aborted) — not worth completing until fixed | not evaluated |
+| **pi0.5** | not evaluated | not evaluated | not evaluated |
+| **Diffusion Policy** | not evaluated | 0.50 (10/20) — done, 2026-12-24 | not trained (never queued) |
 
-No eval data exists yet for any RGB-only, polarization-only, Diffusion, or
-pi0.5 run, nor for any completed 20/20-trial eval. **TODO: run
-`scripts/eval/eval_completion_rate.py` to completion for every finished
-checkpoint and update this table** — don't treat the 0% figures above as a
-final result for any policy; they reflect very few trials and are logged as
-`in_progress`.
+Notes:
+- Only ACT's two combo11 cells and Diffusion's fused-pol cell are trusted
+  completed (20/20) results. Everything else marked "not evaluated" has no
+  eval data at all yet.
+- `results/eval_logs/act_combo11_pol.json` also has a **stale partial log
+  from 2026-12-19** (3/20, 0% completion) — an aborted re-run that does
+  **not** supersede the 2026-12-14 20/20 result above; don't let a newer
+  log timestamp override it. `pi0_combo11_pol`'s 2/20 partial log is for the
+  deprecated plain-Pi0 run and isn't part of this matrix.
+- SmolVLA's 0/6 is a **confirmed** zero-movement bug (arm doesn't move at
+  all, every trial — see
+  [`docs/debugging/smolvla_zero_movement_bug_report.md`](debugging/smolvla_zero_movement_bug_report.md)),
+  not just suspected collapse. Not worth spending more trials on until that
+  bug is investigated.
+
+**TODO: run `scripts/eval/eval_completion_rate.py` to completion (20/20
+trials) for every remaining finished checkpoint and update this table.**
+This requires a human operating the physical robot — set up the workspace,
+press ENTER per trial, and judge success/failure by eye — an agent cannot
+run these trials unsupervised.
+
+Suggested eval order (from the dashboard's "master" comparison and this
+project's open questions): **pi0.5 (both combo11 modalities) and ACT
+wristpol-only** next — both are done training, both are core to the
+research question, neither has any eval data. Evaluate **SmolVLA
+wristpol-only** LAST, and only after a collapse sanity-check — its loss is
+the lowest of any model on every dataset, the same signature that preceded
+the confirmed bug above.
 
 ### Known issue: SmolVLA
 
@@ -100,8 +133,8 @@ distribution — per the comment in
 
 ## Open TODOs (don't treat anything above as settled until these are closed)
 
-1. Run the diffusion × polarization-only training (`configs/diffusion/polarization.yaml` is a draft, unrun).
-2. Confirm pi0.5's 3 checkpoints are actually pushed to HF (or push them) once the live training finishes.
-3. Run full 20-trial evals for all 11 (soon 12) finished/finishing checkpoints — only 3 partial evals exist today.
+1. Run the diffusion × polarization-only training (`configs/diffusion/polarization.yaml` is a draft, unrun) — the only matrix cell with no training run at all.
+2. Confirm pi0.5's 3 checkpoints are actually pushed to HF (or push them) — all three finished training 2026-12-18/20 but push status to HF is unconfirmed (401s as of 2026-12-24).
+3. Run full 20-trial evals for all 11 finished checkpoints except the 2 ACT combo11 runs — see the Evaluation section above for order/status. This is the current priority.
 4. Decide whether the deprecated plain-Pi0 runs/HF repos should be archived, deleted from HF, or left as historical record.
 5. Write up the camera mount (see `docs/hardware.md` TODO).

@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-RESULTS_DIR = Path(__file__).parent / "eval_results_logs"
+RESULTS_DIR = Path(__file__).resolve().parents[2] / "results" / "eval_logs"
 
 
 def results_path(policy_path: str) -> Path:
